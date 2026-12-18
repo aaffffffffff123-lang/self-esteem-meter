@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="color-scheme" content="only light">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<style>html{touch-action:manipulation;touch-action:pan-x pan-y}</style>
+<script>
+// Suppress native zoom without cancelling game taps, drags or multi-touch input.
+document.addEventListener('gesturestart', e => e.preventDefault(), {capture:true, passive:false});
+document.addEventListener('gesturechange', e => e.preventDefault(), {capture:true, passive:false});
+if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')) {
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, {capture:true, passive:false});
+}
+</script>
   <meta name="theme-color" content="#FFEFF4">
   <meta name="description" content="에스팀랩 자존감 지수 측정. 32개 문장 중 지금의 나와 가까운 쪽을 고르면 자존감 지수를 알려 드립니다.">
   <meta name="robots" content="noindex, nofollow">
