@@ -905,6 +905,11 @@ a.care-card:active { transform: scale(.985); }
 #chat:not(:has(.choice[data-pos])) .language-choice, #chat:has(.choice.pressed) .language-choice { display: none; }
 html:is(:lang(ja),:lang(zh)) :is(p, strong, small, h1, .bubble, .choice, .vs-ans, .traits li, .care-name, .types, .goal, .r-who, .ob-title) { word-break: normal; overflow-wrap: anywhere; }
 @media (max-width: 370px) { .chat-head { gap: 4px; padding-inline: 8px; } .chat-head .language-choice { max-width: 65px; } .result-head .brand-name { font-size: 16px; } }
+@supports not (inset: 0) {
+  .screen, .ob-prog i.on::after, .b-ring::before, .ground-flash, .confetti, .sheet-wrap, .overlay {
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+}
 </style>
 </head>
 <body>
