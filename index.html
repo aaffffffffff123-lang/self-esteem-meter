@@ -644,6 +644,8 @@ svg { display: block; }
 .r-art { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 .r-art svg { transform-origin: 50% 91%; }
 .oni-out .r-art svg { visibility: hidden; }
+#chat .avatar { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#chat .avatar svg { pointer-events: none; }
 .oni-out .result-head, .oni-out .r-hero > :not(.r-art), .oni-out #result-scroll > :not(.r-hero) { animation: oni-fall .55s cubic-bezier(.5, 0, .9, .6) both; }
 .oni-out .r-hero > :nth-child(odd), .oni-out #result-scroll > :nth-child(odd) { --fall: -9deg; animation-delay: .06s; }
 @keyframes oni-fall { to { opacity: 0; transform: translateY(60vh) rotate(var(--fall, 7deg)); } }
@@ -2466,7 +2468,7 @@ async function start() {
 document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;
-  if ($('#chat').hidden) return;
+  if ($('#chat').hidden || (window.OniStage && window.OniStage.on)) return;
   if (/^[1-5]$/.test(e.key)) { const b = dock.querySelector(`[data-k="${e.key}"]`); if (b) { e.preventDefault(); b.click(); } }
   else if (e.key === 'Enter' || e.key === ' ') {
     const b = dock.querySelector('[data-k="go"]');
@@ -3195,11 +3197,12 @@ function loadOniStage() {
   const get = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(src)); }; document.head.append(el); });
   return oniStageLoad = oniStageLoad || (window.THREE ? Promise.resolve() : get('three.min.js')).then(() => window.OniStage || get('oni-stage.js')).then(() => { if (!window.OniStage.prepare()) throw new Error('webgl'); }).catch(e => { oniStageLoad = null; throw e; });
 }
-// 무대를 열고, 닫히면 끝난다. 못 열면 false
+// 무대를 열고, 닫히면 끝난다. 못 열면 false. 검사 중에는 결과(d)가 아직 없다
 function openOniStage(d, opt) {
+  const level = !d ? .5 : d.band === 'max' ? .96 : d.score / 100, bg = d ? RESULTS[d.band].theme.bg : 'linear-gradient(160deg,#FFD6E4,#FFEFC7)';
   return loadOniStage().then(() => new Promise(ok => {
     const app = $('#app'), done = () => { app.inert = false; drawSoundButtons(); ok(true); };
-    if (window.OniStage.open({ lang: EsteemLanguage.language, level: d.band === 'max' ? .96 : d.score / 100, bg: RESULTS[d.band].theme.bg, name: esteemText('온이'), text: esteemText, sound: SFX, drawSound: drawSoundButtons, onClose: done, ...opt })) app.inert = true; else ok(false);
+    if (window.OniStage.open({ lang: EsteemLanguage.language, level, bg, name: esteemText('온이'), text: esteemText, sound: SFX, drawSound: drawSoundButtons, onClose: done, ...opt })) app.inert = true; else ok(false);
   }));
 }
 function hiddenStage(art, d) {
@@ -3224,6 +3227,32 @@ function hiddenStage(art, d) {
       result.classList.add('oni-out');
       return openOniStage(d, { from: { cx: x0 + 100 * k, top: y0 + 40 * k, bottom: y0 + 286 * k }, hit: true }).then(() => { result.classList.remove('oni-out'); const c = art.querySelector('.oni-crack'); if (c) c.remove(); n = 0; opening = false; });
     }).catch(() => { $('#result').classList.remove('oni-out'); opening = false; n = ONI_TAPS - 1; });
+  });
+}
+
+// ===== 대화 화면의 온이 프로필을 연타하면 바로 숨은 무대로 =====
+const ONI_MASH = 10; // 몇 번 연타하면 열리나
+const ONI_MASH_CRACKS = [[3, 'M100 50l4 8-7 4 5 8M104 58l6-1M97 62l-6 2'], [5, 'M92 42l-3 6 5 3-5 7M94 51l4-2'], [8, 'M112 47l-5 5 5 4-4 6M112 56l4-1M86 112l7-3 4 5 8-4 9 4M97 114l-1 4']];
+{
+  let n = 0, last = 0, opening = false;
+  $('#chat').addEventListener('click', e => {
+    const av = e.target.closest('.avatar'); if (!av) return;
+    const now = performance.now(), dir = n % 2 ? 1 : -1, k = 1 + Math.min(n, 10) * .09; n = now - last < 1500 ? n + 1 : 1; last = now;
+    SFX.unlock(); SFX.play('minihammer'); buzz(8);
+    if (n === 1) fetchOniStage();
+    if (n === 2) setTimeout(() => loadOniStage().catch(() => {}), 60);
+    if (av.animate) av.animate([{ transform: 'none' }, { transform: `translate(${dir * 3 * k}px, 1px) rotate(${dir * 11 * k}deg) scale(.88, .84)`, offset: .25 }, { transform: `rotate(${-dir * 6 * k}deg) scale(1.07)`, offset: .6 }, { transform: 'none' }], { duration: 230, easing: 'ease-out' });
+    // 맞으면 찡그리고 금이 갔다가, 그만 때리면 돌아온다
+    if (!av.oniWas) av.oniWas = av.innerHTML;
+    av.innerHTML = avatarSVG('bonk'); const hit = av.firstElementChild, body = hit.querySelector('g[transform$=" 100 280)"]') || hit;
+    for (const [from, p] of ONI_MASH_CRACKS) if (n >= from) body.insertAdjacentHTML('beforeend', `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${p}" stroke="#fff" stroke-width="3.6"/><path d="${p}" stroke="#6F86A0" stroke-width="2.1"/></g>`);
+    clearTimeout(av.oniBack); av.oniBack = setTimeout(() => { if (av.firstElementChild === hit) av.innerHTML = av.oniWas; av.oniWas = ''; }, 420);
+    if (n < ONI_MASH || opening) return;
+    opening = true;
+    loadOniStage().then(() => {
+      const r = av.getBoundingClientRect(), u = r.width / 84, x = r.left - 58 * u, y = r.top - 34 * u;
+      return openOniStage($('#chat').classList.contains('review') ? S.result : null, { from: { cx: x + 100 * u, top: y + 40 * u, bottom: y + 286 * u }, hit: true });
+    }).catch(() => {}).then(() => { n = 0; opening = false; });
   });
 }
 
