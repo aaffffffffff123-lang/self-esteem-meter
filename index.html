@@ -640,6 +640,17 @@ svg { display: block; }
 .r-art { position: relative; width: 210px; height: 300px; margin: 12px auto 0; }
 .r-art::before { content: ""; position: absolute; left: -14px; right: -14px; top: 40px; bottom: 10px; border-radius: 48% 52% 46% 54% / 55% 50% 50% 45%; background: rgba(255, 255, 255, .72); }
 .r-art svg.oni { position: relative; width: 100%; height: 100%; }
+/* 온이를 계속 누르면 금이 가다가 숨은 무대가 열린다 (oni-stage.js) */
+.r-art { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.r-art svg { transform-origin: 50% 91%; }
+.oni-out .r-art svg { visibility: hidden; }
+.oni-out .result-head, .oni-out .r-hero > :not(.r-art), .oni-out #result-scroll > :not(.r-hero) { animation: oni-fall .55s cubic-bezier(.5, 0, .9, .6) both; }
+.oni-out .r-hero > :nth-child(odd), .oni-out #result-scroll > :nth-child(odd) { --fall: -9deg; animation-delay: .06s; }
+@keyframes oni-fall { to { opacity: 0; transform: translateY(60vh) rotate(var(--fall, 7deg)); } }
+.sheet-wrap.oni-out { animation: oni-dim .3s ease both; }
+.sheet-wrap.oni-out .sheet { animation: oni-drop .34s cubic-bezier(.5, 0, .9, .6) both; }
+@keyframes oni-dim { to { background: rgba(40, 24, 56, 0); } }
+@keyframes oni-drop { to { transform: translateY(104%); } }
 .r-title { margin: 6px 0 0; font-family: var(--f-cute); font-weight: 400; font-size: 29px; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .r-hero.is-max .r-title { font-size: clamp(21px, 6.4vw, 29px); }
 .r-copy { margin: 8px 0 0; font-size: 16.5px; line-height: 1.6; font-weight: 600; white-space: pre-line; word-break: keep-all; color: #4A3A64; }
@@ -793,8 +804,8 @@ a.care-card:active { transform: scale(.985); }
 .care-action-explain, .care-action-prompt { margin: 0; font-size: 14px; line-height: 1.55; word-break: keep-all; }
 .care-action-explain { color: var(--sub); font-weight: 700; }
 .care-action-prompt { margin-top: 10px; font-weight: 850; }
-.care-action-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.care-action-option { min-height: 68px; padding: 10px 5px; border-radius: 17px; background: #FFF7FA; box-shadow: inset 0 0 0 1.5px #F1D6E1; text-align: center; transition: transform .08s ease, background .15s ease, box-shadow .15s ease; }
+.care-action-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.care-action-option { min-height: 58px; padding: 10px 5px; border-radius: 17px; background: #FFF7FA; box-shadow: inset 0 0 0 1.5px #F1D6E1; text-align: center; transition: transform .08s ease, background .15s ease, box-shadow .15s ease; }
 .care-action-option strong { display: block; font-size: 13px; line-height: 1.35; font-weight: 850; word-break: keep-all; }
 .care-action-option:active { transform: scale(.98); }
 .care-action-option.is-selected { background: #FFF0F5; box-shadow: inset 0 0 0 2px var(--pink); color: #B62D60; }
@@ -1792,7 +1803,8 @@ const THOUGHT_PATTERNS = [
 const NEXT_ACTIONS = [
   { k: 'binge', l: esteemText("폭식하기") },
   { k: 'overspend', l: esteemText("과소비하기") },
-  { k: 'shorts', l: esteemText("릴스 4시간 보기") }
+  { k: 'shorts', l: esteemText("릴스 4시간 보기") },
+  { k: 'oni', l: esteemText("온이 패기") }
 ];
 const emptyCare = () => ({
   beforeMood: null, afterMood: null, moodTrend: null, breathed: false,
@@ -2644,6 +2656,7 @@ function renderResult(d, opt = {}) {
     requestAnimationFrame(() => { sc.scrollTop = 0; });
   }
   if (!d.shared && !opt.quiet) { SFX.play(isMax ? 'boom' : 'result'); if (isMax) confetti(); }
+  hiddenStage(sc.querySelector('.r-art'), d);
   const vsShare = $('#vs-share'); if (vsShare) vsShare.addEventListener('click', () => shareLink(d, true));
   const review = $('#review'); if (review) review.addEventListener('click', () => openReview(d));
   const save = $('#save-img'); if (save) save.addEventListener('click', () => saveImage(d));
@@ -2811,7 +2824,7 @@ async function helpSheet(d) {
     const timer = setTimeout(finish, ms);
     cancelReadPause = finish;
   });
-  const onKey = e => { if (e.key === 'Escape') close(); };
+  const onKey = e => { if (e.key === 'Escape' && !(window.OniStage && window.OniStage.on)) close(); };
   const close = () => {
     if (dismissed) return;
     dismissed = true;
@@ -2824,6 +2837,7 @@ async function helpSheet(d) {
   wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
   document.addEventListener('keydown', onKey);
 
+  fetchOniStage();
   const prevLog = log; log = wrap.querySelector('.s-log'); endGroup();
   try {
     const chosen = GOALS.filter(g => S.goals.includes(g.k)).map(g => g.l);
@@ -2897,10 +2911,22 @@ async function helpSheet(d) {
       other.setAttribute('aria-pressed', String(selected));
     });
     done.disabled = false;
+    if (b.dataset.nextAction === 'oni') setTimeout(() => loadOniStage().catch(() => {}), 60);
   }));
   done.addEventListener('click', async () => {
     if (done.disabled || done.dataset.revealing === '1' || dismissed) return;
-    done.dataset.revealing = '1'; SFX.play('tap'); done.hidden = true;
+    done.dataset.revealing = '1'; SFX.play('tap');
+    if (foot.querySelector('[data-next-action="oni"].is-selected')) { // 고른 걸 바로 하고, 나오면 아래로 이어진다. 못 열면 그냥 이어진다
+      const slow = setTimeout(() => { done.innerHTML = '<span class="dock-wait"><i></i><i></i><i></i></span>'; }, 250);
+      try {
+        await loadOniStage(); clearTimeout(slow); wrap.classList.add('oni-out');
+        await new Promise(go => setTimeout(go, 60));
+        await openOniStage(d, { walk: true });
+      } catch (e) { clearTimeout(slow); }
+      wrap.classList.remove('oni-out');
+      if (dismissed) return;
+    }
+    done.hidden = true;
     careNext.hidden = false; sheet.scrollTop = sheet.scrollHeight;
     for (const cardHTML of cards) {
       if (dismissed) return;
@@ -3154,6 +3180,51 @@ async function makeCard(d) {
   rrect(g, 976 - cw, 1238, cw, 50, 25); g.fillStyle = T.main; g.fill();
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(cta, 976 - cw / 2, 1273);
   return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+}
+
+// ===== 숨은 무대: 결과 화면의 온이를 계속 누르면 열린다 =====
+const ONI_CRACKS = [['M112 122l-10 4 3 8-12 5 4 8-9 4M105 134l7 2M93 139l-5-4'], ['M100 56l4 8-7 4 5 8M104 64l6-1M97 68l-6 2'], ['M110 168l-8 5 5 6-9 6M102 173l-6-4M107 179l5 3', 'M107 229l-7 5 5 6-8 6M100 234l-6-2'], ['M90 132l8 5-4 7 8 6M98 137l7-3', 'M92 204l7 4-3 7 9 5M99 208l6-4']];
+const ONI_TAPS = 5; // 결과 화면의 온이를 몇 번 누르면 열리나
+let oniStageLoad = null;
+// 파일만 미리 받아 둔다 (실행은 쓸 때)
+function fetchOniStage() {
+  if (window.OniStage || document.querySelector('link[href="oni-stage.js"]')) return;
+  for (const f of ['three.min.js', 'oni-stage.js']) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f; document.head.append(l); }
+}
+function loadOniStage() {
+  const get = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(src)); }; document.head.append(el); });
+  return oniStageLoad = oniStageLoad || (window.THREE ? Promise.resolve() : get('three.min.js')).then(() => window.OniStage || get('oni-stage.js')).then(() => { if (!window.OniStage.prepare()) throw new Error('webgl'); }).catch(e => { oniStageLoad = null; throw e; });
+}
+// 무대를 열고, 닫히면 끝난다. 못 열면 false
+function openOniStage(d, opt) {
+  return loadOniStage().then(() => new Promise(ok => {
+    const app = $('#app'), done = () => { app.inert = false; drawSoundButtons(); ok(true); };
+    if (window.OniStage.open({ lang: EsteemLanguage.language, level: d.band === 'max' ? .96 : d.score / 100, bg: RESULTS[d.band].theme.bg, name: esteemText('온이'), text: esteemText, sound: SFX, drawSound: drawSoundButtons, onClose: done, ...opt })) app.inert = true; else ok(false);
+  }));
+}
+function hiddenStage(art, d) {
+  if (!art || d.shared) return;
+  let n = 0, opening = false;
+  setTimeout(fetchOniStage, 1500);
+  art.addEventListener('click', () => {
+    const svg = art.querySelector('svg.oni'), dir = n % 2 ? 1 : -1, a = 3 + Math.min(10, ++n * 2);
+    SFX.play('minihammer'); buzz(8);
+    if (svg.animate) svg.animate([{ transform: 'none' }, { transform: `rotate(${dir * a}deg) scale(1.05, .93)`, offset: .22 }, { transform: `rotate(${-dir * a * .55}deg) scale(.98, 1.03)`, offset: .55 }, { transform: 'none' }], { duration: 300 + n * 16, easing: 'ease-out' });
+    if (n === 1) setTimeout(() => loadOniStage().catch(() => {}), 60);
+    if (n < ONI_TAPS) {
+      let crack = svg.querySelector('.oni-crack'); // 몸과 같이 기울고, 안고 있는 하트나 망치보다는 뒤에 그린다
+      if (!crack) { const body = svg.querySelector('g[transform$=" 100 280)"]') || svg; body.insertAdjacentHTML('beforeend', '<g class="oni-crack" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>'); crack = body.lastElementChild; }
+      for (const p of ONI_CRACKS[n - 1]) crack.insertAdjacentHTML('beforeend', `<path d="${p}" stroke="#fff" stroke-width="3.4"/><path d="${p}" stroke="#6F86A0" stroke-width="1.9"/>`);
+      if (window.OniStage && window.OniStage.crack) window.OniStage.crack();
+    }
+    if (n < ONI_TAPS || opening) return;
+    opening = true;
+    loadOniStage().then(() => {
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = Math.min(r.width / vb.width, r.height / vb.height), x0 = r.left + (r.width - vb.width * k) / 2 - vb.x * k, y0 = r.top + (r.height - vb.height * k) / 2 - vb.y * k, result = $('#result');
+      result.classList.add('oni-out');
+      return openOniStage(d, { from: { cx: x0 + 100 * k, top: y0 + 40 * k, bottom: y0 + 286 * k }, hit: true }).then(() => { result.classList.remove('oni-out'); const c = art.querySelector('.oni-crack'); if (c) c.remove(); n = 0; opening = false; });
+    }).catch(() => { $('#result').classList.remove('oni-out'); opening = false; n = ONI_TAPS - 1; });
+  });
 }
 
 // ===== 공유 링크로 들어온 경우 =====
