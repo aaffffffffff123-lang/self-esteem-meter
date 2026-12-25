@@ -3202,7 +3202,7 @@ function openOniStage(d, opt) {
   const level = !d ? .5 : d.band === 'max' ? .96 : d.score / 100, bg = d ? RESULTS[d.band].theme.bg : 'linear-gradient(160deg,#FFD6E4,#FFEFC7)';
   return loadOniStage().then(() => new Promise(ok => {
     const app = $('#app'), done = () => { app.inert = false; drawSoundButtons(); ok(true); };
-    if (window.OniStage.open({ lang: EsteemLanguage.language, level, bg, name: esteemText('온이'), text: esteemText, sound: SFX, drawSound: drawSoundButtons, onClose: done, ...opt })) app.inert = true; else ok(false);
+    if (window.OniStage.open({ lang: EsteemLanguage.language, level, bg, name: esteemText('온이'), text: esteemText, sound: SFX, drawSound: drawSoundButtons, arcade: $('.arcade-face').cloneNode(true), onClose: done, ...opt })) app.inert = true; else ok(false);
   }));
 }
 function hiddenStage(art, d) {

@@ -3486,21 +3486,23 @@ const CSS = `
 .os:lang(ja) .os-say,.os:lang(zh) .os-say{word-break:normal}
 .os-btn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:#fff;color:#3B2A55;display:grid;place-items:center;box-shadow:0 3px 0 rgba(59,42,85,.10),0 6px 14px rgba(92,44,88,.10);cursor:pointer;opacity:0;transition:opacity .3s ease .25s;touch-action:manipulation}
 .os-btn svg{width:22px;height:22px;display:block}.os.on .os-btn{opacity:1}.os-btn:active{transform:scale(.93)}
+.os .os-arcade{position:absolute;left:calc(60px + env(safe-area-inset-left,0px));top:calc(13px + env(safe-area-inset-top,0px));z-index:6;width:42px;height:42px;opacity:0;transform:none;transition:opacity .3s ease .25s}.os.on .os-arcade{opacity:.86}.os .os-arcade svg{width:31px;height:31px}
 .os-x{left:calc(12px + env(safe-area-inset-left,0px))}.os-snd{right:calc(12px + env(safe-area-inset-right,0px))}
 .os-dock{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;width:calc(100% - 20px);max-width:600px;transform:translate(-50%,150%);transition:transform .5s cubic-bezier(.2,1.1,.3,1) .2s;background:#fff;border-radius:26px;padding:8px 7px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;box-shadow:0 2px 0 rgba(59,42,85,.06),0 10px 26px rgba(92,44,88,.16)}
 .os.on .os-dock{transform:translate(-50%,0)}
 .os-dock button{border:0;background:none;padding:5px 0 6px;margin:0;border-radius:15px;font:800 11.5px/1.15 var(--f-ui,system-ui,sans-serif);letter-spacing:-.04em;color:#3B2A55;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;cursor:pointer;touch-action:manipulation;min-width:0}
 .os-dock svg{width:36px;height:36px;display:block}.os-dock button[aria-pressed=true]{background:#FFF1F6;box-shadow:inset 0 0 0 2.4px #FF4F86}.os-dock button:active svg{transform:scale(.9)}
 .os-dock button:focus-visible,.os-btn:focus-visible{outline:3px solid #8D6CFF;outline-offset:1px}
-.os:lang(en) .os-dock button{font-size:10.5px}.os:lang(ja) .os-dock button{font-size:8.6px}
-.os-hint{position:absolute;left:50%;top:calc(34px + env(safe-area-inset-top,0px));z-index:5;transform:translate(-50%,-50%);padding:7px 15px;border-radius:19px;background:rgba(59,42,85,.86);color:#fff;font-weight:700;font-size:13.5px;letter-spacing:-.02em;width:max-content;max-width:calc(100% - 128px);text-align:center;line-height:1.32;word-break:keep-all;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .25s ease}.os-hint.on{opacity:1}
+.os:lang(en) .os-hint{font-size:12.5px}.os:lang(en) .os-dock button{font-size:10.5px}.os:lang(ja) .os-dock button{font-size:8.6px}
+.os-hint{position:absolute;left:calc(106px + env(safe-area-inset-left,0px));right:calc(62px + env(safe-area-inset-right,0px));margin:0 auto;top:calc(34px + env(safe-area-inset-top,0px));z-index:5;transform:translateY(-50%);padding:7px 13px;border-radius:19px;background:rgba(59,42,85,.86);color:#fff;font-weight:700;font-size:13.5px;letter-spacing:-.02em;width:-webkit-fit-content;width:fit-content;text-align:center;line-height:1.32;word-break:keep-all;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .25s ease}.os-hint.on{opacity:1}
 .os-pop{position:absolute;left:0;top:0;font-family:var(--f-cute,"Jua",sans-serif);white-space:nowrap;-webkit-text-stroke:.19em #3B2A55;paint-order:stroke fill;line-height:1;opacity:0;pointer-events:none;will-change:transform}
 .os-ring{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;pointer-events:none}.os-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.os-ring.full svg{animation:os-pulse .22s ease infinite alternate}@keyframes os-pulse{to{transform:rotate(-90deg) scale(1.14)}}
 .os-spl{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .os-glint{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;opacity:0;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #bfe6ff)}
 .os-bop{position:absolute;pointer-events:none;white-space:nowrap;font:400 26px/1 var(--f-cute,"Jua",sans-serif);color:#fff;-webkit-text-stroke:.17em #3B2A55;paint-order:stroke fill}
 .os-lost{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#FFF1F6}.os-lost button{border:0;border-radius:99px;padding:15px 28px;background:#FF4F86;color:#fff;font:800 18px/1 var(--f-ui,system-ui,sans-serif)}
-@media (max-height:560px){.os-hint{left:calc(66px + env(safe-area-inset-left,0px));transform:translate(0,-50%);max-width:34%}.os-dock{padding:4px 7px;border-radius:18px;max-width:460px}.os-dock button{padding:3px 0;font-size:0;gap:0}.os-dock svg{width:32px;height:32px}.os-say{font-size:18px;padding:8px 15px 9px}}
+@media (min-width:480px){.os-hint{left:108px;right:108px}}
+@media (max-height:560px){.os-hint{left:calc(110px + env(safe-area-inset-left,0px));right:auto;margin:0;max-width:34%}.os-dock{padding:4px 7px;border-radius:18px;max-width:460px}.os-dock button{padding:3px 0;font-size:0;gap:0}.os-dock svg{width:32px;height:32px}.os-say{font-size:18px;padding:8px 15px 9px}}
 @media (max-width:350px){.os-dock svg{width:31px;height:31px}.os-dock button{font-size:10.5px}}
 `;
 const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -3512,7 +3514,8 @@ function buildUI(opt) {
   const bg = el('div', 'os-bg'), halo = el('div', 'os-halo'), say = el('div', 'os-say', '<b></b><i></i>'), cv = el('canvas'), fx = el('div', 'os-fx'), hint = el('div', 'os-hint'), dock = el('div', 'os-dock'), x = el('button', 'os-btn os-x', X_ICON), snd = el('button', 'os-btn os-snd sound-btn');
   x.type = snd.type = 'button'; x.setAttribute('aria-label', opt.text ? opt.text('뒤로') : '뒤로'); say.setAttribute('aria-live', 'polite'); cv.setAttribute('aria-hidden', 'true'); bg.append(halo);
   for (const k in TOOLS) { const b = el('button', '', `<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`); b.append(tr(TOOLS[k])); b.type = 'button'; b.dataset.tool = k; b.setAttribute('aria-label', tr(TOOLS[k])); b.setAttribute('aria-pressed', String(k === G.tool)); dock.append(b); }
-  root.append(bg, say, cv, fx, x, snd, hint, dock); document.body.append(root);
+  const arc = opt.arcade; if (arc) { arc.className = 'arcade-face os-arcade'; arc.draggable = false; }
+  root.append(bg, say, cv, fx, x, ...(arc ? [arc] : []), snd, hint, dock); document.body.append(root);
   const pops = [], txt = say.firstChild; let bub = { on: false, x: 0, y: 0, k: 0, vk: 0, jolt: 0, w: 0, h: 0 }, hintT = 0;
   const u = {
     root, cv, fx, x, snd, dock, halo, word: k => popWord(k),
@@ -3528,7 +3531,11 @@ function buildUI(opt) {
     },
     say(text, f) { txt.textContent = text; say.style.fontSize = ''; const base = G.h < 560 ? 18 : 22; say.style.fontSize = Math.round(base + f * 5) + 'px'; bub.w = say.offsetWidth; bub.h = say.offsetHeight; bub.k = .35; bub.vk = 9; bub.fresh = !bub.on; bub.on = true; say.classList.add('on'); },
     hush() { bub.on = false; say.classList.remove('on'); }, bump(P) { bub.jolt = Math.min(9, bub.jolt + 3 + P * 2.4); },
-    hint(k) { hint.textContent = tr(HINT[k]); hint.classList.add('on'); hintT = 3.4; }, hideHint() { hintT = Math.min(hintT, .01); },
+    hint(k) {
+      const t = tr(HINT[k]), sep = t.includes(' · ') ? ' · ' : '・', a = t.split(sep); hint.textContent = t;
+      if (a.length > 1 && hint.offsetHeight > 38) { const len = q => q.join(sep).length; let at = 1; for (let i = 1; i < a.length; i++) if (Math.max(len(a.slice(0, i)), len(a.slice(i))) < Math.max(len(a.slice(0, at)), len(a.slice(at)))) at = i; hint.textContent = ''; hint.append(a.slice(0, at).join(sep), el('br'), a.slice(at).join(sep)); }
+      hint.classList.add('on'); hintT = 3.4;
+    }, hideHint() { hintT = Math.min(hintT, .01); },
     update(dt, rdt) {
       for (const p of pops) { if (p.t < 0) continue; p.t += rdt; const t = p.t / .52; if (t >= 1) { p.t = -1; p.e.style.opacity = 0; continue; } const s = t < .16 ? lerp(.45, 1.22, t / .16) : t < .32 ? lerp(1.22, 1, (t - .16) / .16) : 1; p.e.style.opacity = t > .68 ? 1 - (t - .68) / .32 : 1; const over = bub.on && Math.abs(p.x - bub.x) < p.w + bub.w / 2 + 6, y = p.y - t * 12; if (over) p.dy = Math.max(p.dy, bub.y + p.h * .62 + 7 - y); p.e.style.transform = `translate(${p.x}px,${y + p.dy}px) translate(-50%,-50%) rotate(${p.r}deg) scale(${s})`; }
       if (hintT > 0) { hintT -= rdt; if (hintT <= 0) hint.classList.remove('on'); }
@@ -3616,6 +3623,14 @@ function open(o) {
   on(cv, 'webglcontextrestored', () => { lost = false; clearTimeout(lostTimer); const q = ui.root.querySelector('.os-lost'); if (q) q.remove(); key.shadow.needsUpdate = true; layout(); });
   on(window, 'popstate', () => { if (G.on) close(); }); try { history.pushState({ ...(history.state || {}), oniStage: 1 }, ''); G.pushed = true; } catch (e) { G.pushed = false; }
   last = performance.now(); raf = requestAnimationFrame(frame); requestAnimationFrame(() => { ui.root.classList.add('on'); }); setTimeout(() => { if (G.on) ui.hint('hand'); }, 900);
+  // 연타하며 들어온 손가락이 그 자리에 생긴 단추를 누르지 않게, 손이 잠깐 쉴 때까지는 온이를 때린 것으로 친다. 패다가 뒤로·오락실 단추를 스쳐 누른 것도 넘긴다
+  let calm = performance.now() + 900, punched = 0; on(cv, 'pointerdown', () => { punched = performance.now(); });
+  on(ui.root, 'click', e => {
+    const b = e.isTrusted && e.target.closest('.os-btn,.os-arcade,.os-dock button'); if (!b) return; const t = performance.now(), dock = b.closest('.os-dock'), stop = () => { e.preventDefault(); e.stopPropagation(); };
+    if (t > calm) calm = 0;
+    if (!calm) { if (!dock && !b.classList.contains('os-snd') && t - punched < 320) stop(); return; }
+    stop(); if (dock) return; calm = t + 650; const s = Math.random() < .5 ? -1 : 1; applyHit({ k: 'jab', t: { phi: s * rnd(.1, .7), s: rnd(176, 224) }, f: V3(-s * rnd(.3, .7), .08, -.8).normalize(), P: rnd(.95, 1.35), side: s });
+  }, true);
   if (opts.hit) { G.last = 0; applyHit({ k: 'hook', t: { phi: .5, s: 200 }, f: V3(-.7, .1, -.7).normalize(), P: 1.6, side: 1, w: 0 }); G.hitstop = .05; }
   return true;
 }
