@@ -2132,7 +2132,7 @@ class Oni {
   reset(level) {
     Object.assign(this, { mode: 'stand', x: 0, z: 0, vx: 0, vz: 0, y: 0, vy: 0, yaw: 0, vyaw: 0, tw: 0, vtw: 0, st: 1, vst: 0, crumple: 1, level, level0: level, slosh: 0, vslosh: 0, swell: 0, vswell: 0, cut: H, dmg: 0, stage: 0, frac: 0,
       tilt: zero2(), b1: zero2(), b2: zero2(), loc: Object.assign(zero2(), { at: 120, w: 22 }), bob: zero2(), kinks: [{ at: 78, w: 30, x: 0, z: 0 }, { at: 152, w: 22, x: 0, z: 0 }], nod: { at: 164, w: 13, x: 0, z: 0, t: 3, on: false, to: 0 }, dents: [], sq: { at: 120, k: 0 },
-      hitAge: 9, hurtFor: 0, expr: 'smile', exprT: 0, talk: 0, blink: 2, idleT: 0, headRed: 0, rush: 0, shake: 0, faceX: 0, vfaceX: 0, faceS: 1, vfaceS: 0, step: 0, stepN: 0, calm: 'blank', home: 0, limp: 0, dying: null, dead: false, nextCrack: 14, nextHole: 0, vsq: 0, ropeOff: false, slammed: false, drooped: null, gaze: null, mouthX: 0, yawT: 0, headAt: null, headV: null });
+      hitAge: 9, hurtFor: 0, expr: 'smile', exprT: 0, talk: 0, blink: 2, idleT: 0, headRed: 0, rush: 0, shake: 0, faceX: 0, vfaceX: 0, faceS: 1, vfaceS: 0, step: 0, stepN: 0, calm: 'blank', home: 0, limp: 0, dying: null, dead: false, nextCrack: 14, nextHole: 0, vsq: 0, ropeOff: false, slammed: false, drooped: null, gaze: null, mouthX: 0, yawT: 0, headAt: null, headV: null, juggle: 0, bumpAt: -9 });
     for (const e of this.eyes) { e.at = e.wv = e.sock = null; e.snap = 0; e.look = [0, 0]; }
     this.tickOn = Array(8).fill(true); this.decals.reset(); this.crown.visible = false; this.root.visible = true; M.head.value = 0;
     for (const e of this.eyes) { Object.assign(e, { sc: 1, vsc: 0, lid: 0, pupil: 1, popped: false, pull: null, swell: 0, mark: null, gone: false }); e.off.set(0, 0, 0); e.vel.set(0, 0, 0); e.coil.visible = e.hole.visible = false; e.g.visible = true; if (e.g.parent !== this.face) this.face.add(e.g); }
@@ -2235,10 +2235,15 @@ Object.assign(Oni.prototype, {
     for (const [s, r] of [[205, this.eyes[0].popped && this.eyes[1].popped ? .17 : .23], [Math.min(this.cut, 232), .15], [116, .16 + this.bellyR(116) * U * .8]]) { const F = this.frame(s); _b.set(F[0], F[1], F[2]).applyMatrix4(this.root.matrixWorld); if (_b.y - r < out.y) Object.assign(out, { y: _b.y - r, x: _b.x, z: _b.z, s }); }
     return out;
   },
-  launch(v, sx, sz = 0) { this.place(); this.g = this.c.clone().add(V3(0, COM, 0).applyQuaternion(this.root.quaternion)); this.mode = 'air'; this.v = v.clone(); this.tilt.vx = sx; this.tilt.vz = sz; this.bounces = 0; this.airT = 0; this.y = this.vy = 0; },
+  highest() { // 천장에 제일 가까운 데
+    const out = { y: this.c.y + RB * U, x: this.c.x, z: this.c.z, s: 10 };
+    for (const [s, r] of [[205, .23], [Math.min(this.cut, 232), .15], [116, .16 + this.bellyR(116) * U * .8]]) { const F = this.frame(s); _b.set(F[0], F[1], F[2]).applyMatrix4(this.root.matrixWorld); if (_b.y + r > out.y) Object.assign(out, { y: _b.y + r, x: _b.x, z: _b.z, s }); }
+    return out;
+  },
+  launch(v, sx, sz = 0) { if (this.mode !== 'air') this.juggle = 0; this.place(); this.g = this.c.clone().add(V3(0, COM, 0).applyQuaternion(this.root.quaternion)); this.mode = 'air'; this.v = v.clone(); this.tilt.vx = sx; this.tilt.vz = sz; this.bounces = 0; this.airT = 0; this.y = this.vy = 0; },
   stand() { // 공중이나 바닥에서 다시 오뚝이로
     const t = this.tilt; this.place(); const c = this.c.clone(); for (const k of ['x', 'z']) { t[k] = Math.atan2(Math.sin(t[k]), Math.cos(t[k])); t[k] = clamp(t[k], -1.5, 1.5); }
-    this.mode = 'stand'; this.x = c.x - RB * U * t.x; this.z = c.z - RB * U * t.z; this.y = Math.max(0, c.y - RB * U); this.vy = 0; this.vx = this.vz = 0;
+    this.mode = 'stand'; this.x = c.x - RB * U * t.x; this.z = c.z - RB * U * t.z; this.y = Math.max(0, c.y - RB * U); this.vy = 0; this.vx = this.vz = 0; this.juggle = 0;
   },
   move(dt, G) {
     const t = this.tilt, pv = t.vx, pz = t.vz;
@@ -2248,11 +2253,11 @@ Object.assign(Oni.prototype, {
       while (n--) {
         const a = Math.hypot(t.x, t.z), k = a > 1e-4 ? Math.sin(Math.min(a, 1.7)) / a : 1, c = this.limp > 0 ? 5 : 1.5;
         t.vx += (-W0 * W0 * k * t.x * rise - c * t.vx) * h; t.vz += (-W0 * W0 * k * t.z * rise - c * t.vz) * h; t.x += t.vx * h; t.z += t.vz * h;
-        if (this.y > 0 || this.vy > 0) { this.vy -= GRAV * h; this.y += this.vy * h; if (this.y <= 0) { const v = -this.vy; this.y = 0; this.vy = v > 1.3 ? v * .28 : 0; if (v > .8) { this.vst -= v * .9; G.landed(v); } } }
+        if (this.y > 0 || this.vy > 0) { this.vy -= GRAV * h; this.y += this.vy * h; const room = Math.max(0, G.topY - H * U - .12); if (this.y > room && this.vy > 0) { const v = this.vy; this.y = room; if (v > 1.6) G.ceilHit(v); this.vy = -v * .3; } if (this.y <= 0) { const v = -this.vy; this.y = 0; this.juggle = 0; this.vy = v > 1.3 ? v * .28 : 0; if (v > .8) { this.vst -= v * .9; G.landed(v); } } }
       }
       const a = Math.hypot(t.x, t.z), lim = 1.52; // 누울 만큼 넘어가면 바닥에 부딪힌다
       if (a > lim) { const ux = t.x / a, uz = t.z / a, v = t.vx * ux + t.vz * uz; t.x = ux * lim; t.z = uz * lim; if (v > 0) { t.vx -= ux * v * 1.35; t.vz -= uz * v * 1.35; if (v > 2.2) { this.limp = .3; G.floorHit(v * .9); } } }
-      this.x += this.vx * dt; this.z += this.vz * dt; const f = Math.exp(-5 * dt); this.vx *= f; this.vz = this.vz * f - this.z * 9 * dt; const wall = G.halfW - .3; if (this.mode === 'stand' && Math.abs(this.x) > wall) { const e = Math.sign(this.x) * wall; this.x = Math.abs(this.x - e) < .03 ? e : damp(this.x, e, 16, dt); } // 걸어 들어올 때는 화면 밖에서부터 온다
+      this.x += this.vx * dt; this.z += this.vz * dt; const f = Math.exp(-5 * dt); this.vx *= f; this.vz = this.vz * f - this.z * 9 * dt; const wall = Math.max(G.halfW - 1.9, Math.min(G.halfW - .3, 1.1)); if (this.mode === 'stand' && Math.abs(this.x) > wall) { const e = Math.sign(this.x) * wall; this.x = Math.abs(this.x - e) < .03 ? e : this.x + clamp(damp(this.x, e, 16, dt) - this.x, -3.2 * dt, 3.2 * dt); } // 걸어 들어올 때는 화면 밖에서부터 온다. 옆으로 넓은 화면에서는 기울어도 얼굴이 안 나가게 더 안쪽에서 멈춘다
       if (this.mode === 'stand' && Math.abs(this.x) > .16 && a < .2 && Math.abs(t.vx) < .8 && this.hitAge > .9 && !(this.limp > 0)) { this.mode = 'walk'; this.walk = { to: 0, sp: .95 }; }
       if (this.mode === 'walk') this.walking(dt, G);
     } else if (this.mode === 'air') {
@@ -2260,8 +2265,11 @@ Object.assign(Oni.prototype, {
       while (n-- && this.mode === 'air') {
         this.v.y -= GRAV * h; this.g.addScaledVector(this.v, h); t.x += t.vx * h; t.z += t.vz * h; this.g.z = clamp(this.g.z, -.7, .7);
         if (this.home) { if (this.home * this.g.x > G.halfW + 1.9) { G.gone(this); return; } this.place(); continue; }
-        const W = G.halfW - .25; if (Math.abs(this.g.x) > W && this.g.x * this.v.x > 0) { this.g.x = Math.sign(this.g.x) * W; G.wallHit(Math.abs(this.v.x), Math.sign(this.g.x)); this.v.x *= -.45; t.vx *= -.5; }
-        this.place(); const L = this.lowest();
+        const W = G.halfW - .25, sd = Math.sign(this.g.x);
+        if (Math.abs(this.g.x) > W && sd * this.v.x > 0) { const v = sd * this.v.x; this.g.x = sd * W; if (v > 1.2) G.wallHit(v, sd); this.v.x = -sd * Math.max(.35, v * .28); t.vx *= -.5; } // 튕겨 나오는 속도는 부딪힌 속도로만 정한다. 맞을 때의 밀림을 섞으면 벽에 붙은 채 위로 솟구친다
+        this.place(); const T = this.highest();
+        if (T.y > G.topY) { this.g.y -= T.y - G.topY; if (this.v.y > 0) { const v = this.v.y, lever = T.x - this.g.x; if (v > 1.6) G.ceilHit(v, T); this.v.y = -v * .3; t.vx = t.vx * .6 + lever * 2.2 * Math.min(3, v); } this.place(); }
+        const L = this.lowest();
         if (L.y < 0) {
           this.g.y -= L.y; const sp = Math.max(0, -this.v.y) + Math.min(3, Math.hypot(t.vx, t.vz) * .16);
           if (this.v.y < 0) { if (sp > 1.4) G.floorHit(sp, L); this.v.y *= -.34; this.v.x *= .62; this.bounces++; const lever = (L.x - this.g.x); t.vx = t.vx * .42 - lever * 3.2 * Math.min(3, sp); t.vz *= .4; }
@@ -2413,7 +2421,7 @@ Object.assign(Oni.prototype, {
 });
 
 /* ───────── 튀는 것들 ───────── */
-const G = { time: 0, hitstop: 0, slow: 0, tool: 'hand', attacks: [], queue: [], ptrs: new Map(), halfW: 1, viewH: 4, camDist: 6.7, shake: 0, kick: 0, kickDir: V3(), punch: 0, broke: 0, on: false };
+const G = { time: 0, hitstop: 0, slow: 0, tool: 'hand', attacks: [], queue: [], ptrs: new Map(), halfW: 1, topY: 3.4, viewH: 4, camDist: 6.7, shake: 0, kick: 0, kickDir: V3(), punch: 0, broke: 0, on: false };
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, .5, .1, 60);
 let ui = null, oni = null;
 const _o = new THREE.Object3D(), Y1 = V3(0, 1, 0);
@@ -2530,8 +2538,9 @@ function applyHit(h) {
     const A = (.20 + .23 * P) * hz, kl = lerp(-2.0, 1.1, head), kb = lerp(1, -.2, head), T = o.tilt;
     if (!t.top) { o.loc.at = clamp(lerp(s, 156, head), 66, 166); o.loc.w = lerp(15, 22, head); }
     o.loc.x += f.x * A * kl; o.loc.z += f.z * A * kl * .8; o.b1.x += f.x * A * kb; o.b1.z += f.z * A * kb * .8; o.b2.vx += f.x * P * 5; o.b2.vz += f.z * P * 3;
-    if (o.mode === 'stand') { const w = .35 + 1.15 * up; T.vx = clamp(T.vx + f.x * P * w * 1.5 * G.leanK, -9, 9); T.vz = clamp(T.vz + f.z * P * w * 1.15, -7, 7); o.vx += f.x * P * .42; o.vz += f.z * P * .25; if (rise) { o.vy = Math.max(o.vy, 1.1 + .85 * P); o.y = Math.max(o.y, .001); } }
-    else if (o.mode === 'air') { o.v.x += f.x * P * 1.6; o.v.y = Math.max(o.v.y, 0) + (rise ? 2.6 : 1.2) * P * .8; T.vx += f.x * P * 2.2 * (up - .3); }
+    const own = h.k !== 'ground' && h.k !== 'slam', aloft = o.mode === 'air' || o.y > .05, lift = own ? Math.max(0, 1 - o.juggle * .1) : 1; if (own && aloft) o.juggle++;
+    if (o.mode === 'stand') { const w = .35 + 1.15 * up; T.vx = clamp(T.vx + f.x * P * w * 1.5 * G.leanK, -9, 9); T.vz = clamp(T.vz + f.z * P * w * 1.15, -7, 7); o.vx += f.x * P * .42; o.vz += f.z * P * .25; if (rise && !h.bump) { o.vy = Math.max(o.vy, (1.1 + .85 * P) * lift); o.y = Math.max(o.y, .001); } }
+    else if (o.mode === 'air') { if (!h.bump) { o.v.x += f.x * P * 1.6; o.v.y = lerp(o.v.y, Math.max(o.v.y, 0), lift) + (rise ? 2.6 : 1.2) * P * .8 * lift; } T.vx = clamp(T.vx + f.x * P * 2.2 * (up - .3), -14, 14); }
     if (down) { o.st = Math.min(o.st, 1 - (t.top ? .15 : .06) * Math.pow(P, .8) - (t.top ? .07 : 0)); o.vst -= P * (t.top ? 3 : 1.2); } else if (rise) { o.st = Math.max(o.st, 1 + .07 * P); o.vst += 1.5 * P; } else o.vst -= .5 * P;
     const n = h.n || o.normalAt(t), tq = n.z * f.x - n.x * f.z, spin = h.k === 'slap' ? 1.9 : h.k === 'hook' ? 1.35 : 1;
     o.tw = clamp(o.tw + tq * .34 * P * spin, -1.3, 1.3); o.vtw += tq * 5 * P * spin; o.vyaw = clamp(o.vyaw + tq * 2.7 * P * spin, -20, 20);
@@ -2633,7 +2642,8 @@ function nextOni() { G.side = -(G.side || 1); oni.reset(G.level); oni.x = G.side
 Object.assign(G, {
   landed(v) { SFX.step(clamp(oni.c.x, -1, 1)); if (v > 2.4) { puff(V3(oni.x, .05, oni.z + .1), 5, .5, .22); shakeCam(.01 + v * .004); } },
   floorHit(sp, L) { const o = oni; L = L || o.lowest(); const P = clamp(sp / 3.4, .7, 2.2), p = V3(L.x, .02, L.z), s = clamp(L.s, 10, 230); applyHit({ k: o.slammed ? 'slam' : 'ground', t: { phi: 0, s }, f: V3(-Math.sign(o.tilt.x) * .25, 1, 0).normalize(), P, point: p, n: V3(0, -1, 0), side: Math.sign(o.tilt.x) || 1 }); puff(p, 6 + Math.round(P * 2), .8, .26); },
-  wallHit(v, side) { const o = oni; SFX.wallCrash(side * .9); applyHit({ k: 'ground', t: { phi: side * 1.4, s: 170 }, f: V3(-side, .2, 0).normalize(), P: clamp(v / 4, .7, 1.8), side }); },
+  wallHit(v, side) { const o = oni; if (G.time - o.bumpAt < .2) return; o.bumpAt = G.time; SFX.wallCrash(side * .9); applyHit({ k: 'ground', t: { phi: side * 1.4, s: 170 }, f: V3(-side, .2, 0).normalize(), P: clamp(v / 4, .7, 1.8), side, bump: true }); },
+  ceilHit(v, T) { const o = oni; if (G.time - o.bumpAt < .2) return; o.bumpAt = G.time; T = T || o.highest(); const side = Math.sign(o.tilt.x) || 1; SFX.wallCrash(clamp(T.x, -.9, .9)); applyHit({ k: 'ground', t: { phi: 0, s: clamp(T.s, 10, 230) }, f: V3(0, -1, 0), P: clamp(v / 4, .7, 1.6), point: V3(T.x, G.topY, T.z), n: V3(0, 1, 0), side, bump: true }); },
   stepSound(x) { SFX.step(clamp(x, -1, 1)); },
   gone(o) { o.mode = 'away'; talk.until = 0; talk.next = 0; ui.hush(); o.awayT = 0; o.awayWait = 1.15; o.root.visible = false; SFX.batOffscreenCrash(o.home * .9); shakeCam(.03); },
   comeBack(o) { const sd = o.home; o.home = 0; Object.assign(o.tilt, { x: 0, z: 0, vx: 0, vz: 0 }); Object.assign(o, { mode: 'walk', x: sd * (G.halfW + .5), z: 0, y: 0, vx: 0, vz: 0, yaw: 0, vyaw: 0 }); o.walk = { to: 0, sp: 1.25, per: .30, enter: true }; o.root.visible = true; for (const a of o.arms) a.fresh = true; for (const e of o.eyes) if (e.popped) { e.at = null; e.wv = null; } o.headAt = null; }
@@ -3569,7 +3579,7 @@ function placeCamera(dt, rdt) {
   const wideOn = oni && !oni.dead && (['air', 'held', 'away'].includes(oni.mode)), hw0 = G.viewH / 2 * G.w / G.h, want = wideOn ? Math.max(1, Math.min(1.6, 1.38 / hw0)) : 1; G.wide = damp(G.wide || 1, want, want > (G.wide || 1) ? 7 : 4, rdt); let vh = G.viewH * G.wide, feet = G.feetY, cx = G.w / 2;
   if (G.intro) { const I = G.intro; I.t += rdt; const u = ease(clamp(I.t / .75, 0, 1)); vh = Math.exp(lerp(Math.log(H * U * G.h / Math.max(40, I.bottom - I.top)), Math.log(vh), u)); feet = lerp(I.bottom, feet, u); cx = lerp(I.cx, cx, u); if (u >= 1) G.intro = null; }
   if (oni && !oni.dead && oni.headAt && oni.mode !== 'away' && !(oni.mode === 'walk' && oni.walk.enter)) G.panX = damp(G.panX || 0, clamp(oni.headAt.x, -1.3, 1.3) * (G.w < G.h ? .52 : .12), 7, rdt); else G.panX = damp(G.panX || 0, 0, 5, rdt);
-  G.leanK = clamp(G.viewH / 2 * G.w / G.h / 1.6, .55, 1); G.viewNow = vh; G.halfW = G.viewH / 2 * G.w / G.h; const dist = vh / (2 * TAN), ty = (feet - G.h / 2) / G.h * vh, tx = (G.w / 2 - cx) / G.h * vh + G.panX; G.camDist = dist;
+  G.leanK = clamp(G.viewH / 2 * G.w / G.h / 1.6, .55, 1); G.viewNow = vh; G.halfW = G.viewH / 2 * G.w / G.h; const dist = vh / (2 * TAN), ty = (feet - G.h / 2) / G.h * vh, tx = (G.w / 2 - cx) / G.h * vh + G.panX; G.camDist = dist; { const a = TAN, sp = Math.sin(PITCH), cp = Math.cos(PITCH); G.topY = ty + dist * (sp + cp * (a * cp - sp) / (cp + a * sp)); }
   G.kick = damp(G.kick, 0, 15, rdt); G.shake = Math.max(0, G.shake - rdt * .25) * Math.exp(-8 * rdt); const s = G.shake * dist / 6.7, k = G.kick;
   camera.position.set(tx + G.kickDir.x * k + rnd(-.5, .5) * s, ty + dist * Math.sin(PITCH) + G.kickDir.y * k + rnd(-.5, .5) * s, dist * Math.cos(PITCH)); camera.lookAt(tx + rnd(-.5, .5) * s, ty + rnd(-.5, .5) * s, 0); camera.near = .1; camera.far = dist + 14; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
 }
