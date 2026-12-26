@@ -3408,27 +3408,28 @@ const toy = (() => {
 })();
 
 /* ───────── 맞을 때 하는 말 ─────────
-   안 맞으면 아무 말도 안 하고 쳐다보기만 한다. 맞으면 말풍선으로 하나씩 뱉고, 맞을수록 더 자주 뱉는다. */
+   안 맞으면 아무 말도 안 하고 쳐다보기만 한다. 맞으면 말풍선으로 하나씩 뱉고, 맞을수록 더 자주 뱉는다.
+   일본어·중국어의 |는 두 줄이 될 때 나눠도 되는 자리다. 화면에는 안 나온다. */
 const LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant'];
 const LINES = {
   a: [
-    ['당신은 소중한 사람이에요', 'You are precious', 'あなたは大切な人です', '你很珍贵', '你很珍貴'], ['존재만으로 충분해요', 'Just existing is enough', 'いるだけで十分です', '你存在就已经足够', '你存在就已經足夠'], ['지금 그대로도 완벽해요', "You're perfect as you are", '今のままで完璧です', '现在的你就很完美', '現在的你就很完美'],
-    ['당신은 빛나고 있어요', 'You are shining', 'あなたは輝いています', '你在发光', '你在發光'], ['당신은 생각보다 강한 사람이에요', "You're stronger than you think", 'あなたは思っているより強い人です', '你比自己想的更坚强', '你比自己想的更堅強'], ['마음이 참 따뜻하시네요', 'You have such a warm heart', '心があたたかい方ですね', '你的心真温暖', '你的心真溫暖'],
-    ['세상에 하나뿐인 당신이에요', "There's only one you", '世界にたった一人のあなたです', '世界上只有一个你', '世界上只有一個你'], ['웃는 모습이 참 좋아요', 'I love your smile', '笑顔がすてきです', '你笑起来真好看', '你笑起來真好看'], ['이미 잘하고 있어요', "You're already doing great", 'もう十分がんばっています', '你已经做得很好了', '你已經做得很好了'],
-    ['뭘 해도 될 사람이에요', "You'll succeed at anything", '何をやってもうまくいく人です', '你做什么都会成功', '你做什麼都會成功'], ['당신에겐 특별한 힘이 있어요', 'You have a special power', 'あなたには特別な力があります', '你有特别的力量', '你有特別的力量'], ['당신의 가능성은 무한해요', 'Your potential is limitless', 'あなたの可能性は無限です', '你的潜力无限', '你的潛力無限'],
-    ['당신의 오늘을 응원해요', "I'm cheering for you today", 'あなたの今日を応援します', '为你的今天加油', '為你的今天加油'], ['당신이라면 할 수 있어요', 'You can do it', 'あなたならできます', '你一定可以', '你一定可以'], ['스스로를 믿어 보세요', 'Believe in yourself', '自分を信じてみてください', '相信自己吧', '相信自己吧'],
-    ['천천히 가도 괜찮아요', "It's okay to go slow", 'ゆっくりでも大丈夫です', '慢慢来也没关系', '慢慢來也沒關係'], ['한 걸음이면 충분해요', 'One step is enough', '一歩で十分です', '迈出一步就够了', '邁出一步就夠了'], ['내일은 더 좋아질 거예요', 'Tomorrow will be better', '明日はもっと良くなります', '明天会更好', '明天會更好'],
-    ['당신의 계절이 오고 있어요', 'Your season is coming', 'あなたの季節が来ます', '属于你的季节正在到来', '屬於你的季節正在到來'], ['꿈은 이루어져요', 'Dreams come true', '夢は叶います', '梦想会成真', '夢想會成真'], ['지금부터가 시작이에요', 'It all starts now', 'ここからが始まりです', '一切从现在开始', '一切從現在開始'],
-    ['태어나 줘서 고마워요', 'Thank you for being born', '生まれてきてくれてありがとう', '谢谢你来到这个世界', '謝謝你來到這個世界'], ['당신 잘못이 아니에요', "It's not your fault", 'あなたのせいじゃありません', '不是你的错', '不是你的錯'], ['그동안 많이 힘들었죠', "You've been through a lot", '今までつらかったですね', '这些日子很辛苦吧', '這些日子很辛苦吧'],
-    ['울어도 괜찮아요', "It's okay to cry", '泣いてもいいんですよ', '哭也没关系', '哭也沒關係'], ['혼자가 아니에요', "You're not alone", 'ひとりじゃありません', '你不是一个人', '你不是一個人'], ['다 지나갈 거예요', 'This too shall pass', 'きっと過ぎていきます', '都会过去的', '都會過去的'],
-    ['오늘도 잘 버텼어요', 'You made it through today', '今日もよくがんばりました', '今天也撑过来了', '今天也撐過來了'], ['애쓰지 않아도 돼요', "You don't have to try so hard", '無理しなくていいんです', '不用那么努力也可以', '不用那麼努力也可以'], ['조금 쉬어 가도 돼요', "It's okay to rest", '少し休んでもいいですよ', '休息一下也可以', '休息一下也可以'],
-    ['제가 곁에 있을게요', "I'm right here with you", '私がそばにいます', '我会陪着你', '我會陪著你'], ['안아 드릴게요', 'Let me give you a hug', '抱きしめてあげます', '让我抱抱你', '讓我抱抱你'], ['그럴 수 있어요', 'It happens', 'そういうこともあります', '这很正常', '這很正常'], ['다 잘될 거예요', 'Everything will be fine', 'きっとうまくいきます', '一切都会好的', '一切都會好的']
+    ['당신은 소중한 사람이에요', 'You are precious', 'あなたは|大切な人です', '你很珍贵', '你很珍貴'], ['존재만으로 충분해요', 'Just existing is enough', 'いるだけで|十分です', '你存在就已经足够', '你存在就已經足夠'], ['지금 그대로도 완벽해요', "You're perfect as you are", '今のままで|完璧です', '现在的你就很完美', '現在的你就很完美'],
+    ['당신은 빛나고 있어요', 'You are shining', 'あなたは|輝いています', '你在发光', '你在發光'], ['당신은 생각보다 강한 사람이에요', "You're stronger than you think", 'あなたは|思っているより|強い人です', '你比自己想的更坚强', '你比自己想的更堅強'], ['마음이 참 따뜻하시네요', 'You have such a warm heart', '心が|あたたかい|方ですね', '你的心真温暖', '你的心真溫暖'],
+    ['세상에 하나뿐인 당신이에요', "There's only one you", '世界に|たった一人の|あなたです', '世界上只有一个你', '世界上只有一個你'], ['웃는 모습이 참 좋아요', 'I love your smile', '笑顔が|すてきです', '你笑起来真好看', '你笑起來真好看'], ['이미 잘하고 있어요', "You're already doing great", 'もう十分|がんばっています', '你已经做得很好了', '你已經做得很好了'],
+    ['뭘 해도 될 사람이에요', "You'll succeed at anything", '何をやっても|うまくいく人です', '你做什么都会成功', '你做什麼都會成功'], ['당신에겐 특별한 힘이 있어요', 'You have a special power', 'あなたには|特別な力が|あります', '你有特别的力量', '你有特別的力量'], ['당신의 가능성은 무한해요', 'Your potential is limitless', 'あなたの|可能性は|無限です', '你的潜力无限', '你的潛力無限'],
+    ['당신의 오늘을 응원해요', "I'm cheering for you today", 'あなたの|今日を|応援します', '为你的今天加油', '為你的今天加油'], ['당신이라면 할 수 있어요', 'You can do it', 'あなたなら|できます', '你一定可以', '你一定可以'], ['스스로를 믿어 보세요', 'Believe in yourself', '自分を信じて|みてください', '相信自己吧', '相信自己吧'],
+    ['천천히 가도 괜찮아요', "It's okay to go slow", 'ゆっくりでも|大丈夫です', '慢慢来也没关系', '慢慢來也沒關係'], ['한 걸음이면 충분해요', 'One step is enough', '一歩で|十分です', '迈出一步就够了', '邁出一步就夠了'], ['내일은 더 좋아질 거예요', 'Tomorrow will be better', '明日は|もっと|良くなります', '明天会更好', '明天會更好'],
+    ['당신의 계절이 오고 있어요', 'Your season is coming', 'あなたの|季節が|来ます', '属于你的季节|正在到来', '屬於你的季節|正在到來'], ['꿈은 이루어져요', 'Dreams come true', '夢は叶います', '梦想会成真', '夢想會成真'], ['지금부터가 시작이에요', 'It all starts now', 'ここからが|始まりです', '一切从现在开始', '一切從現在開始'],
+    ['태어나 줘서 고마워요', 'Thank you for being born', '生まれてきて|くれて|ありがとう', '谢谢你来到这个世界', '謝謝你來到這個世界'], ['당신 잘못이 아니에요', "It's not your fault", 'あなたの|せいじゃ|ありません', '不是你的错', '不是你的錯'], ['그동안 많이 힘들었죠', "You've been through a lot", '今まで|つらかったですね', '这些日子很辛苦吧', '這些日子很辛苦吧'],
+    ['울어도 괜찮아요', "It's okay to cry", '泣いても|いいんですよ', '哭也没关系', '哭也沒關係'], ['혼자가 아니에요', "You're not alone", 'ひとりじゃ|ありません', '你不是一个人', '你不是一個人'], ['다 지나갈 거예요', 'This too shall pass', 'きっと|過ぎていきます', '都会过去的', '都會過去的'],
+    ['오늘도 잘 버텼어요', 'You made it through today', '今日も|よく|がんばりました', '今天也撑过来了', '今天也撐過來了'], ['애쓰지 않아도 돼요', "You don't have to try so hard", '無理しなくて|いいんです', '不用那么努力也可以', '不用那麼努力也可以'], ['조금 쉬어 가도 돼요', "It's okay to rest", '少し|休んでも|いいですよ', '休息一下也可以', '休息一下也可以'],
+    ['제가 곁에 있을게요', "I'm right here with you", '私が|そばにいます', '我会陪着你', '我會陪著你'], ['안아 드릴게요', 'Let me give you a hug', '抱きしめて|あげます', '让我抱抱你', '讓我抱抱你'], ['그럴 수 있어요', 'It happens', 'そういうことも|あります', '这很正常', '這很正常'], ['다 잘될 거예요', 'Everything will be fine', 'きっと|うまくいきます', '一切都会好的', '一切都會好的']
   ],
   b: [
     ['당신은 기적이에요', 'You are a miracle', 'あなたは奇跡です', '你就是奇迹', '你就是奇蹟'], ['당신은 우주예요', 'You are the universe', 'あなたは宇宙です', '你就是宇宙', '你就是宇宙'], ['당신은 봄이에요', 'You are spring', 'あなたは春です', '你就是春天', '你就是春天'], ['당신은 바다예요', 'You are the ocean', 'あなたは海です', '你就是大海', '你就是大海'],
-    ['당신은 별이에요', 'You are a star', 'あなたは星です', '你就是星星', '你就是星星'], ['당신은 꽃이에요', 'You are a flower', 'あなたは花です', '你就是花', '你就是花'], ['당신이 곧 정답이에요', 'You are the answer', 'あなたこそが正解です', '你就是答案', '你就是答案'], ['온 우주가 당신을 응원해요', 'The whole universe is cheering for you', '宇宙全体があなたを応援しています', '整个宇宙都在为你加油', '整個宇宙都在為你加油'],
-    ['당신은 당신이라서 좋아요', "I like you because you're you", 'あなたはあなただから素敵です', '因为是你，所以很好', '因為是你，所以很好'], ['당신의 모든 순간이 선물이에요', 'Your every moment is a gift', 'あなたのすべての瞬間が贈り物です', '你的每一刻都是礼物', '你的每一刻都是禮物'], ['행복은 이미 당신 안에 있어요', 'Happiness is already within you', '幸せはもうあなたの中にあります', '幸福已经在你心里', '幸福已經在你心裡'],
-    ['당신이 웃으면 세상이 웃어요', 'When you smile, the world smiles', 'あなたが笑えば世界が笑います', '你笑，世界就笑', '你笑，世界就笑'], ['모든 건 당신을 위해 일어나요', 'Everything happens for you', 'すべてはあなたのために起きています', '一切都是为你而发生', '一切都是為你而發生'], ['마음이 시키는 대로 하세요', 'Follow your heart', '心のままに', '跟着你的心走', '跟著你的心走']
+    ['당신은 별이에요', 'You are a star', 'あなたは星です', '你就是星星', '你就是星星'], ['당신은 꽃이에요', 'You are a flower', 'あなたは花です', '你就是花', '你就是花'], ['당신이 곧 정답이에요', 'You are the answer', 'あなたこそが|正解です', '你就是答案', '你就是答案'], ['온 우주가 당신을 응원해요', 'The whole universe is cheering for you', '宇宙全体が|あなたを|応援しています', '整个宇宙|都在为你加油', '整個宇宙|都在為你加油'],
+    ['당신은 당신이라서 좋아요', "I like you because you're you", 'あなたは|あなただから|素敵です', '因为是你，所以很好', '因為是你，所以很好'], ['당신의 모든 순간이 선물이에요', 'Your every moment is a gift', 'あなたの|すべての瞬間が|贈り物です', '你的每一刻都是礼物', '你的每一刻都是禮物'], ['행복은 이미 당신 안에 있어요', 'Happiness is already within you', '幸せは|もう|あなたの中に|あります', '幸福已经在你心里', '幸福已經在你心裡'],
+    ['당신이 웃으면 세상이 웃어요', 'When you smile, the world smiles', 'あなたが|笑えば|世界が|笑います', '你笑，世界就笑', '你笑，世界就笑'], ['모든 건 당신을 위해 일어나요', 'Everything happens for you', 'すべては|あなたのために|起きています', '一切都是为你而发生', '一切都是為你而發生'], ['마음이 시키는 대로 하세요', 'Follow your heart', '心のままに', '跟着你的心走', '跟著你的心走']
   ],
   c: [
     ['소중해요', 'Precious', '大切です', '珍贵', '珍貴'], ['빛나요', 'Shining', '輝いてます', '在发光', '在發光'], ['최고예요', 'The best', '最高です', '最棒', '最棒'], ['완벽해요', 'Perfect', '完璧です', '完美', '完美'], ['사랑해요', 'I love you', '愛してます', '爱你', '愛你'], ['고마워요', 'Thank you', 'ありがとう', '谢谢', '謝謝'], ['충분해요', 'Enough', '十分です', '足够了', '足夠了'],
@@ -3455,7 +3456,7 @@ const talk = { bag: {}, last: null, next: 0, until: 0, rate: 0 };
 function drawLine(set) { let b = talk.bag[set]; if (!b || !b.length) { b = talk.bag[set] = LINES[set].slice(); for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } if (b[b.length - 1] === talk.last) b.unshift(b.pop()); } return talk.last = b.pop(); }
 function talkOnHit(P, k) {
   const f = oni.frac; talk.rate = Math.min(1, talk.rate + .10 + P * .05); if (oni.dead || oni.dying && talk.until > G.time) return; ui.bump(P); if (G.time < talk.next) return;
-  const set = f > .80 ? 'c' : f > .42 && Math.random() < .5 ? 'b' : 'a', line = tr(drawLine(set)), n = [...line].length, wide = lang > 1 ? 1.5 : lang === 1 ? .55 : 1;
+  const set = f > .80 ? 'c' : f > .42 && Math.random() < .5 ? 'b' : 'a', raw = tr(drawLine(set)), line = raw.replace(/\|/g, '\u200b'), n = [...raw.replace(/\|/g, '')].length, wide = lang > 1 ? 1.5 : lang === 1 ? .55 : 1;
   const read = .42 + n * .062 * wide, gap = set === 'c' ? lerp(.42, .20, smooth(.80, .98, f)) : read * lerp(1.5, .92, clamp(f / .8 + talk.rate * .2, 0, 1)); talk.next = G.time + gap; talk.until = G.time + read + .95; ui.say(line, f); oni.talk = Math.min(1.1, .16 + n * .055 * wide); oni.calm = 'glad'; SFX.talk(clamp(Math.round(n * .42 * wide), 1, 7), { hurt: f, pan: clamp(oni.c.x, -.6, .6) });
 }
 function updateTalk(rdt) { talk.rate = Math.max(0, talk.rate - rdt * .45); if (talk.until && G.time > talk.until) { talk.until = 0; ui.hush(); if (oni) oni.calm = 'blank'; } else if (oni && talk.until && G.time > talk.until - .75) oni.calm = 'blank'; }
@@ -3483,7 +3484,7 @@ const CSS = `
 .os-say{position:absolute;left:0;top:0;z-index:1;pointer-events:none;width:max-content;max-width:min(330px,calc(100vw - 28px));padding:12px 19px 13px;border-radius:24px;background:#fff;font-weight:800;font-size:22px;line-height:1.28;letter-spacing:-.02em;text-align:center;word-break:keep-all;overflow-wrap:break-word;box-shadow:0 2px 0 rgba(59,42,85,.07),0 8px 22px rgba(92,44,88,.13);opacity:0;will-change:transform}
 .os-say.on{opacity:1}.os-say i{position:absolute;left:50%;bottom:-8px;width:20px;height:20px;margin-left:-10px;background:#fff;border-radius:5px;transform:translateX(var(--tail,0px)) rotate(45deg)}
 .os-say b{position:relative;font-weight:800}
-.os:lang(ja) .os-say,.os:lang(zh) .os-say{word-break:normal}
+.os:not(:lang(ko)) .os-say{text-wrap:balance}
 .os-btn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:#fff;color:#3B2A55;display:grid;place-items:center;box-shadow:0 3px 0 rgba(59,42,85,.10),0 6px 14px rgba(92,44,88,.10);cursor:pointer;opacity:0;transition:opacity .3s ease .25s;touch-action:manipulation}
 .os-btn svg{width:22px;height:22px;display:block}.os.on .os-btn{opacity:1}.os-btn:active{transform:scale(.93)}
 .os .os-arcade{position:absolute;left:calc(60px + env(safe-area-inset-left,0px));top:calc(13px + env(safe-area-inset-top,0px));z-index:6;width:42px;height:42px;opacity:0;transform:none;transition:opacity .3s ease .25s}.os.on .os-arcade{opacity:.86}.os .os-arcade svg{width:31px;height:31px}
@@ -3529,7 +3530,7 @@ function buildUI(opt) {
       for (let i = 0; i < n && fx.querySelectorAll('.os-spl').length < 12; i++) { const r = rnd(7, 17), k = 12, side = Math.random() < .5, x = side ? rnd(8, G.w * .22) : rnd(G.w * .78, G.w - 8), y = rnd(G.h * .36, G.dockTop - 40), P = Array.from({ length: k }, (_, j) => { const a = j / k * TAU, q = r * rnd(.88, 1.16); return [Math.cos(a) * q, Math.sin(a) * q]; }); let d = ''; P.forEach((p, j) => { const q = P[(j + 1) % k], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; d += j ? `Q${p[0]} ${p[1]} ${m[0]} ${m[1]}` : `M${(P[k - 1][0] + p[0]) / 2} ${(P[k - 1][1] + p[1]) / 2}Q${p[0]} ${p[1]} ${m[0]} ${m[1]}`; });
         const e = el('div', 'os-spl', `<svg width="1" height="1" style="overflow:visible"><rect x="${-r * .22}" y="0" width="${r * .44}" height="${r}" rx="${r * .22}" fill="#E8213D"/><path d="${d}Z" fill="#E8213D"/><ellipse cx="${-r * .3}" cy="${-r * .32}" rx="${r * .24}" ry="${r * .15}" fill="#fff" opacity=".7"/></svg>`); e.style.transform = `translate(${x}px,${y}px)`; fx.append(e); const bar = e.querySelector('rect'); if (bar.animate) bar.animate([{ height: r + 'px' }, { height: r * rnd(2.4, 4.6) + 'px' }], { duration: 1600, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' }); if (e.animate) e.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 3000, fill: 'forwards' }); setTimeout(() => e.remove(), 3000); }
     },
-    say(text, f) { txt.textContent = text; say.style.fontSize = ''; const base = G.h < 560 ? 18 : 22; say.style.fontSize = Math.round(base + f * 5) + 'px'; bub.w = say.offsetWidth; bub.h = say.offsetHeight; bub.k = .35; bub.vk = 9; bub.fresh = !bub.on; bub.on = true; say.classList.add('on'); },
+    say(text, f) { txt.textContent = text; say.style.fontSize = say.style.width = ''; const base = G.h < 560 ? 18 : 22; say.style.fontSize = Math.round(base + f * 5) + 'px'; if (lang) { const w = txt.offsetWidth + 40; if (w < say.offsetWidth) say.style.width = w + 'px'; } bub.w = say.offsetWidth; bub.h = say.offsetHeight; bub.k = .35; bub.vk = 9; bub.fresh = !bub.on; bub.on = true; say.classList.add('on'); },
     hush() { bub.on = false; say.classList.remove('on'); }, bump(P) { bub.jolt = Math.min(9, bub.jolt + 3 + P * 2.4); },
     hint(k) {
       const t = tr(HINT[k]), sep = t.includes(' · ') ? ' · ' : '・', a = t.split(sep); hint.textContent = t;
