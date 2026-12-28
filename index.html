@@ -907,6 +907,15 @@ a.care-card:active { transform: scale(.985); }
   .btn-main { min-height: 54px; font-size: 21px; }
   .dock { min-height: 128px; }
 }
+/* 폰을 눕힌 낮은 화면: 온이는 왼쪽, 이름과 시작 단추는 오른쪽 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .welcome { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.1fr); align-content: stretch; }
+  .welcome .appbar { grid-area: 1 / 1 / 2 / 3; padding-bottom: 0; }
+  .welcome-stage { grid-area: 2 / 1 / 4 / 2; min-height: 0; margin-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .welcome .brand-big { grid-area: 2 / 2 / 3 / 3; align-self: center; padding: 0 20px 0 0; }
+  .welcome .brand-big img { margin-inline: auto; }
+  .welcome-bottom { grid-area: 3 / 2 / 4 / 3; padding: 0 20px calc(18px + env(safe-area-inset-bottom, 0px)) 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
